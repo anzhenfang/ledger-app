@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="每日台账" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Cpath d='M52 94l24 24 52-56' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>每日台账 · Life OS</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --p0: #dc2626;
+      --p0-bg: #fef2f2;
+      --p05: #d97706;
+      --p05-bg: #fffbeb;
+      --p1: #0284c7;
+      --p1-bg: #f0f9ff;
+      --p2: #64748b;
+      --p2-bg: #f1f5f9;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* 解锁 / 首次连接空壳页（0 个人隐私） */
+    .lock-screen {
+      max-width: 460px;
+      margin: 48px auto 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .lock-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .lock-title { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
+    .lock-desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.65; }
+
+    /* 顶部栏 */
+    .header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .greeting { font-size: 21px; font-weight: 700; letter-spacing: 0.2px; }
+    .motto { font-size: 13px; opacity: 0.88; margin-top: 4px; }
+    .clock-box { text-align: right; }
+    .clock-time { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .clock-date { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .sync-pill:hover { background: rgba(255,255,255,0.26); }
+
+    /* 时段切换条 */
+    .slot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      align-items: center;
+    }
+    .slot-btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .slot-btn.active {
+      background: #fff;
+      color: #0f766e;
+      font-weight: 600;
+      border-color: #fff;
+    }
+    .progress-pill {
+      margin-left: auto;
+      font-size: 12px;
+      background: rgba(0,0,0,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 主网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .clock-box { text-align: left; }
+      .progress-pill { margin-left: 0; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 13px;
+      gap: 8px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    /* 任务项 */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #fff;
+    }
+    .task-item.done { opacity: 0.62; background: #f8fafc; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .task-item.done .check-btn { background: var(--primary); border-color: var(--primary); }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+    .badge-P0 { background: var(--p0-bg); color: var(--p0); }
+    .badge-P05 { background: var(--p05-bg); color: var(--p05); }
+    .badge-P1 { background: var(--p1-bg); color: var(--p1); }
+    .badge-P2 { background: var(--p2-bg); color: var(--p2); }
+    .badge-cat { background: #f1f5f9; color: #334155; }
+    .badge-slot { background: var(--primary-soft); color: var(--primary); }
+
+    .task-title { font-size: 15px; font-weight: 600; color: var(--text); }
+    .task-detail { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .rec-box {
+      margin-top: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: #134e4a;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .rec-text { flex: 1; }
+    .shuffle-btn {
+      border: 1px solid #5eead4;
+      background: #fff;
+      color: #0f766e;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+    .empty-state strong { display: block; color: var(--primary); font-size: 15px; margin-bottom: 4px; }
+
+    /* 饮水 */
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .water-cups { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .cup {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      opacity: 0.38;
+    }
+    .cup.filled { opacity: 1; background: #0284c7; border-color: #0284c7; color: #fff; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .collapse-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 0;
+    }
+
+    .add-form { display: flex; gap: 8px; margin-top: 12px; }
+    .add-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .add-input:focus { border-color: var(--primary); }
+    .del-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .day-cell {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .day-cell.today { border-color: var(--primary); background: var(--primary-soft); }
+    .day-pct { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+    .footer-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 弹窗与表单 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      padding: 22px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .modal-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--primary); }
+    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .sync-msg { font-size: 12px; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <!-- 0 隐私空壳解锁页（公网托管时无本地 config.js 且未登录 Token 显示此页） -->
+  <div class="lock-screen hidden" id="lockScreen">
+    <span class="lock-badge">🔒 私密数据分离 · 零隐私外壳</span>
+    <div class="lock-title">连接你的私密每日台账</div>
+    <div class="lock-desc">
+      本页面不包含任何个人数据。请输入你自己的 <strong>GitHub Private 仓库</strong> 与最小权限 Token（仅保存在当前设备浏览器本地），连接后自动加载个人配置并实时多端同步。
+    </div>
+    <div class="field">
+      <label>私密仓库（格式：用户名/仓库名）</label>
+      <input id="lockRepo" type="text" placeholder="例如：yourname/my-life-os" />
+    </div>
+    <div class="field">
+      <label>分支名</label>
+      <input id="lockBranch" type="text" value="main" />
+    </div>
+    <div class="field">
+      <label>配置文件路径（私密仓库内）</label>
+      <input id="lockConfigPath" type="text" value="05_Dashboard/config.json" />
+    </div>
+    <div class="field">
+      <label>状态文件路径（私密仓库内）</label>
+      <input id="lockStatePath" type="text" value="05_Dashboard/ledger_state.json" />
+    </div>
+    <div class="field">
+      <label>Fine-grained Token（仅授权该单一私密仓库 Contents 读写）</label>
+      <input id="lockToken" type="password" placeholder="github_pat_..." />
+    </div>
+    <div class="sync-msg" id="lockMsg"></div>
+    <button class="btn-primary" id="lockConnectBtn" style="width:100%;padding:10px;margin-top:6px;">连接并加载我的台账</button>
+  </div>
+
+  <!-- 主台账界面 -->
+  <div class="container hidden" id="mainApp">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <div class="greeting" id="greetingText">每日台账</div>
+          <div class="motto" id="mottoText"></div>
+        </div>
+        <div class="clock-box">
+          <div class="clock-time" id="clockTime">--:--:--</div>
+          <div class="clock-date" id="clockDate">----</div>
+          <div>
+            <button class="sync-pill" id="syncPillBtn">☁️ 配置 GitHub 同步</button>
+          </div>
+        </div>
+      </div>
+      <div class="slot-bar" id="slotBar"></div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="currentSlotTitle">此刻该做</div>
+              <div class="card-sub" id="currentSlotSub">标记完成后自动隐藏，保持视野清爽</div>
+            </div>
+            <button class="btn-ghost" id="toggleAllSlotsBtn"></button>
+          </div>
+          <div class="task-list" id="activeTaskList"></div>
+        </section>
+
+        <section class="card" id="hydrationCard">
+          <div class="water-row">
+            <div>
+              <div class="card-title">💧 今日饮水</div>
+              <div class="card-sub" id="waterSub"></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-ghost" id="waterMinusBtn">-1杯</button>
+              <button class="btn-primary" id="waterPlusBtn">+1杯</button>
+            </div>
+          </div>
+          <div class="water-cups" id="waterCups"></div>
+        </section>
+
+        <section class="card">
+          <button class="collapse-toggle" id="completedToggle">
+            <span id="completedTitle">✅ 今日已完成 (0)</span>
+            <span id="completedArrow">展开 ▾</span>
+          </button>
+          <div class="task-list hidden" id="completedTaskList" style="margin-top:12px;"></div>
+        </section>
+      </main>
+
+      <aside>
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📌 阶段台账</div>
+              <div class="card-sub">做完一条勾掉一条，不积压重点</div>
+            </div>
+            <button class="btn-ghost" id="toggleDoneMilestoneBtn">显示已完成</button>
+          </div>
+          <div class="task-list" id="milestoneList"></div>
+          <form class="add-form" id="addMilestoneForm">
+            <input class="add-input" id="newMilestoneInput" type="text" placeholder="临时想到一件事？输入添加到台账..." />
+            <button class="btn-primary" type="submit">添加</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header" style="margin-bottom:6px;">
+            <div class="card-title">📊 近 7 天日常完成率</div>
+            <div class="card-sub">自动记录</div>
+          </div>
+          <div class="week-strip" id="weekStrip"></div>
+          <div class="footer-tools">
+            <button class="btn-ghost" id="exportBtn">导出备份 JSON</button>
+            <button class="btn-ghost" id="importBtn">导入备份</button>
+            <input type="file" id="importFile" accept=".json" class="hidden" />
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- GitHub 同步设置弹窗 -->
+  <div class="modal-mask hidden" id="syncModal">
+    <div class="modal-box">
+      <div class="modal-title">☁️ GitHub 私密仓库同步设置</div>
+      <div class="modal-desc">
+        零后端跨设备同步（iPhone + 公司电脑 + 家里电脑）。Token 仅保存在当前设备浏览器本地，绝不上传。
+      </div>
+      <div class="field">
+        <label>私密仓库（格式：用户名/仓库名）</label>
+        <input id="ghRepo" type="text" placeholder="例如：yourname/my-life-os" />
+      </div>
+      <div class="field">
+        <label>分支名</label>
+        <input id="ghBranch" type="text" placeholder="main" />
+      </div>
+      <div class="field">
+        <label>配置文件路径（自动拉取规则与菜单）</label>
+        <input id="ghConfigPath" type="text" placeholder="05_Dashboard/config.json" />
+      </div>
+      <div class="field">
+        <label>状态文件路径（自动读写每日打卡）</label>
+        <input id="ghStatePath" type="text" placeholder="05_Dashboard/ledger_state.json" />
+      </div>
+      <div class="field">
+        <label>Fine-grained Token（仅授权该私密仓库 Contents 读写）</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." />
+      </div>
+      <div class="sync-msg" id="syncModalMsg"></div>
+      <div class="modal-actions">
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" id="ghSaveSyncBtn">保存并同步</button>
+          <button class="btn-ghost" id="ghPullNowBtn">强制拉取</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-ghost" id="ghClearBtn">断开</button>
+          <button class="btn-ghost" id="ghCloseBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本地电脑打开时若同目录存在 config.js 则自动作为离线兜底；公网托管无 config.js 时自动静默忽略 -->
+  <script src="./config.js" onerror="window.__NO_LOCAL_CONFIG__ = true;"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "lifeos_ledger_state_v1";
+      const CACHED_CFG_KEY = "lifeos_ledger_cached_config_v1";
+      const GH_CFG_KEY = "lifeos_ledger_gh_cfg_v1";
+      const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+      let CONFIG = window.LIFE_OS_CONFIG || loadCachedConfig() || null;
+      let selectedSlotMode = "auto";
+      let showCompletedDaily = false;
+      let showDoneMilestones = false;
+      let remoteStateSha = null;
+      let pushTimer = null;
+      let lastPullAt = 0;
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function loadCachedConfig() {
+        try {
+          const raw = localStorage.getItem(CACHED_CFG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+      function saveCachedConfig(cfg) {
+        CONFIG = cfg;
+        localStorage.setItem(CACHED_CFG_KEY, JSON.stringify(cfg));
+      }
+
+      function loadGhCfg() {
+        try {
+          const raw = localStorage.getItem(GH_CFG_KEY);
+          if (raw) return Object.assign({
+            repo: "", branch: "main",
+            configPath: "05_Dashboard/config.json",
+            statePath: "05_Dashboard/ledger_state.json",
+            token: ""
+          }, JSON.parse(raw));
+        } catch (e) {}
+        return {
+          repo: "", branch: "main",
+          configPath: "05_Dashboard/config.json",
+          statePath: "05_Dashboard/ledger_state.json",
+          token: ""
+        };
+      }
+      let ghCfg = loadGhCfg();
+      function isGhReady() { return !!(ghCfg.repo && ghCfg.repo.includes("/") && ghCfg.token); }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          updatedAt: 0,
+          dailyDone: {},
+          waterCups: {},
+          recIndex: {},
+          milestoneDone: {},
+          customMilestones: []
+        };
+      }
+      let state = loadState();
+      function saveState(skipPush) {
+        if (!skipPush) state.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!skipPush && isGhReady()) schedulePush();
+      }
+
+      function setSyncPill(text, isErr) {
+        const el = document.getElementById("syncPillBtn");
+        if (!el) return;
+        el.textContent = text;
+        el.style.borderColor = isErr ? "#fca5a5" : "rgba(255,255,255,0.3)";
+      }
+
+      function ghHeaders() {
+        return {
+          "Authorization": `Bearer ${ghCfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+      }
+      function ghFileUrl(path, withRef) {
+        const clean = (path || "").replace(/^\/+/, "");
+        const base = `https://api.github.com/repos/${ghCfg.repo.trim()}/contents/${clean}`;
+        return withRef ? `${base}?ref=${encodeURIComponent(ghCfg.branch || "main")}` : base;
+      }
+
+      async function pullAllFromGitHub(opts = {}) {
+        if (!isGhReady()) {
+          setSyncPill("☁️ 配置 GitHub 同步");
+          return { ok: false, error: "未配置仓库或 Token" };
+        }
+        setSyncPill("🔄 正在同步...");
+        try {
+          // 1. 拉取个人规则配置 config.json
+          const cfgPath = ghCfg.configPath || "05_Dashboard/config.json";
+          const cfgRes = await fetch(ghFileUrl(cfgPath, true), { headers: ghHeaders(), cache: "no-store" });
+          if (cfgRes.ok) {
+            const cfgData = await cfgRes.json();
+            const parsedCfg = JSON.parse(base64ToUtf8(cfgData.content || ""));
+            saveCachedConfig(parsedCfg);
+          } else if (!CONFIG) {
+            throw new Error(`读取配置文件失败 (HTTP ${cfgRes.status})`);
+          }
+
+          // 2. 拉取打卡状态 ledger_state.json
+          const stPath = ghCfg.statePath || "05_Dashboard/ledger_state.json";
+          const stRes = await fetch(ghFileUrl(stPath, true), { headers: ghHeaders(), cache: "no-store" });
+          if (stRes.status === 404) {
+            remoteStateSha = null;
+            if (opts.initPushIfMissing) await pushStateToGitHub(false);
+          } else if (!stRes.ok) {
+            throw new Error(`读取状态文件失败 (HTTP ${stRes.status})`);
+          } else {
+            const stData = await stRes.json();
+            remoteStateSha = stData.sha;
+            const remoteState = JSON.parse(base64ToUtf8(stData.content || ""));
+            const rTime = remoteState.updatedAt || 0;
+            const lTime = state.updatedAt || 0;
+            if (opts.forceRemote || rTime > lTime) {
+              state = Object.assign(loadState(), remoteState);
+              saveState(true);
+            } else if (lTime > rTime && opts.pushIfLocalNewer) {
+              await pushStateToGitHub(false);
+            }
+          }
+
+          lastPullAt = Date.now();
+          const t = new Date();
+          const hm = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+          setSyncPill(`☁️ 已同步 ${hm}`);
+          showAppOrLock();
+          return { ok: true };
+        } catch (err) {
+          setSyncPill("⚠️ 同步失败（点此检查）", true);
+          return { ok: false, error: err.message };
+        }
+      }
+
+      async function pushStateToGitHub(isRetry) {
+        if (!isGhReady()) return false;
+        setSyncPill("🔄 正在保存...");
+        try {
+          const stPath = ghCfg.statePath || "05_Dashboard/ledger_state.json";
+          const body = {
+            message: `ledger sync ${getDateKey()} ${new Date().toTimeString().slice(0, 8)}`,
+            content: utf8ToBase64(JSON.stringify(state, null, 2)),
+            branch: ghCfg.branch || "main"
+          };
+          if (remoteStateSha) body.sha = remoteStateSha;
+
+          const res = await fetch(ghFileUrl(stPath, false), {
+            method: "PUT",
+            headers: ghHeaders(),
+            body: JSON.stringify(body)
+          });
+
+          if (res.status === 409 && !isRetry) {
+            const latest = await fetch(ghFileUrl(stPath, true), { headers: ghHeaders(), cache: "no-store" });
+            if (latest.ok) {
+              const j = await latest.json();
+              remoteStateSha = j.sha;
+              return await pushStateToGitHub(true);
+            }
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const result = await res.json();
+          remoteStateSha = result.content && result.content.sha ? result.content.sha : remoteStateSha;
+          const t = new Date();
+          const hm = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+          setSyncPill(`☁️ 已同步 ${hm}`);
+          return true;
+        } catch (err) {
+          setSyncPill("⚠️ 保存失败", true);
+          return false;
+        }
+      }
+
+      function schedulePush() {
+        if (pushTimer) clearTimeout(pushTimer);
+        setSyncPill("⏳ 待同步...");
+        pushTimer = setTimeout(() => { pushStateToGitHub(false); }, 1200);
+      }
+
+      function getDateKey(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function getCurrentSlot(now = new Date()) {
+        const h = now.getHours() + now.getMinutes() / 60;
+        for (const s of CONFIG.timeSlots) {
+          if (s.id === "night") {
+            if (h >= s.startHour || h < 6) return s;
+          } else if (h >= s.startHour && h < s.endHour) {
+            return s;
+          }
+        }
+        return CONFIG.timeSlots[0];
+      }
+      function getSlotMeta(slotId) {
+        return CONFIG.timeSlots.find(s => s.id === slotId) || { label: "全天", icon: "📋", rangeText: "" };
+      }
+      function getTodayTasks(now = new Date()) {
+        const dow = now.getDay();
+        return (CONFIG.dailyTasks || []).filter(t => !t.daysOfWeek || t.daysOfWeek.includes(dow));
+      }
+      function isDailyDone(dateKey, taskId) { return !!(state.dailyDone[dateKey] && state.dailyDone[dateKey][taskId]); }
+      function toggleDailyDone(dateKey, taskId) {
+        if (!state.dailyDone[dateKey]) state.dailyDone[dateKey] = {};
+        state.dailyDone[dateKey][taskId] = !state.dailyDone[dateKey][taskId];
+        saveState();
+        renderAll();
+      }
+      function getRecIndex(dateKey, task) {
+        const key = `${dateKey}::${task.id}`;
+        if (typeof state.recIndex[key] === "number") return state.recIndex[key] % task.recommendations.length;
+        return Math.floor(new Date(dateKey).getTime() / 86400000) % task.recommendations.length;
+      }
+      function cycleRec(dateKey, task) {
+        const key = `${dateKey}::${task.id}`;
+        state.recIndex[key] = (getRecIndex(dateKey, task) + 1) % task.recommendations.length;
+        saveState();
+        renderAll();
+      }
+      function badgeClass(p) {
+        if (p === "P0") return "badge-P0";
+        if (p === "P0.5") return "badge-P05";
+        if (p === "P1") return "badge-P1";
+        return "badge-P2";
+      }
+
+      function renderClockAndHeader() {
+        const now = new Date();
+        const dateKey = getDateKey(now);
+        const curSlot = getCurrentSlot(now);
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+
+        document.getElementById("clockTime").textContent = `${hh}:${mm}:${ss}`;
+        document.getElementById("clockDate").textContent =
+          `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS[now.getDay()]} · ${curSlot.icon} ${curSlot.label}`;
+        document.getElementById("greetingText").textContent = `${curSlot.icon} ${curSlot.label}好，${CONFIG.owner || "你"}`;
+        document.getElementById("mottoText").textContent = CONFIG.motto || "";
+
+        const todayTasks = getTodayTasks(now);
+        const doneCount = todayTasks.filter(t => isDailyDone(dateKey, t.id)).length;
+        const bar = document.getElementById("slotBar");
+        bar.innerHTML = "";
+
+        const modes = [
+          { id: "auto", label: `✨ 当前(${curSlot.label.replace("时段", "")})` },
+          ...CONFIG.timeSlots.map(s => ({ id: s.id, label: `${s.icon} ${s.label.replace("时段", "")}` })),
+          { id: "all", label: "📋 今日全部" }
+        ];
+        modes.forEach(m => {
+          const btn = document.createElement("button");
+          btn.className = "slot-btn" + (selectedSlotMode === m.id ? " active" : "");
+          btn.textContent = m.label;
+          btn.onclick = () => { selectedSlotMode = m.id; renderAll(); };
+          bar.appendChild(btn);
+        });
+
+        const pill = document.createElement("span");
+        pill.className = "progress-pill";
+        pill.textContent = `今日进度 ${doneCount} / ${todayTasks.length}`;
+        bar.appendChild(pill);
+      }
+
+      function createDailyTaskEl(task, dateKey, done, showSlotTag) {
+        const el = document.createElement("div");
+        el.className = "task-item" + (done ? " done" : "");
+
+        const check = document.createElement("button");
+        check.className = "check-btn";
+        check.innerHTML = done ? "✓" : "";
+        check.onclick = () => toggleDailyDone(dateKey, task.id);
+
+        const body = document.createElement("div");
+        body.className = "task-body";
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        if (task.priority) meta.innerHTML += `<span class="badge ${badgeClass(task.priority)}">${task.priority}</span>`;
+        if (task.category) meta.innerHTML += `<span class="badge badge-cat">${task.category}</span>`;
+        if (showSlotTag) {
+          const sm = getSlotMeta(task.slot);
+          meta.innerHTML += `<span class="badge badge-slot">${sm.icon} ${sm.label}</span>`;
+        }
+
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.title;
+        body.appendChild(meta);
+        body.appendChild(title);
+
+        if (task.detail) {
+          const detail = document.createElement("div");
+          detail.className = "task-detail";
+          detail.textContent = task.detail;
+          body.appendChild(detail);
+        }
+
+        if (!done && task.recommendations && task.recommendations.length > 0) {
+          const idx = getRecIndex(dateKey, task);
+          const recBox = document.createElement("div");
+          recBox.className = "rec-box";
+          const recText = document.createElement("div");
+          recText.className = "rec-text";
+          recText.innerHTML = `<strong>今日推荐：</strong>${task.recommendations[idx]}`;
+          const shuffle = document.createElement("button");
+          shuffle.className = "shuffle-btn";
+          shuffle.textContent = "🎲 换一个";
+          shuffle.onclick = () => cycleRec(dateKey, task);
+          recBox.appendChild(recText);
+          recBox.appendChild(shuffle);
+          body.appendChild(recBox);
+        }
+
+        el.appendChild(check);
+        el.appendChild(body);
+        return el;
+      }
+
+      function renderDailySection() {
+        const now = new Date();
+        const dateKey = getDateKey(now);
+        const curSlot = getCurrentSlot(now);
+        const todayTasks = getTodayTasks(now);
+        const effectiveSlotId = selectedSlotMode === "auto" ? curSlot.id : selectedSlotMode;
+        const isAllMode = effectiveSlotId === "all";
+        const slotMeta = getSlotMeta(effectiveSlotId);
+
+        document.getElementById("currentSlotTitle").textContent = isAllMode
+          ? "📋 今日全部待办事项"
+          : `${slotMeta.icon} ${slotMeta.label}该做（${slotMeta.rangeText}）`;
+        document.getElementById("currentSlotSub").textContent = isAllMode
+          ? "展示今天所有尚未完成的日常项，勾选即收起"
+          : (selectedSlotMode === "auto"
+              ? "已按当前时间自动筛选 · 做完或吃过点左侧勾选即隐藏"
+              : "正在预览其他时段 · 点顶部「当前」回到实时视图");
+
+        const toggleBtn = document.getElementById("toggleAllSlotsBtn");
+        toggleBtn.textContent = isAllMode ? "回到当前时段" : "看今日全部";
+        toggleBtn.onclick = () => { selectedSlotMode = isAllMode ? "auto" : "all"; renderAll(); };
+
+        const activeList = document.getElementById("activeTaskList");
+        activeList.innerHTML = "";
+        const visibleTasks = todayTasks.filter(t => {
+          if (isDailyDone(dateKey, t.id)) return false;
+          if (isAllMode) return true;
+          return t.slot === effectiveSlotId || t.slot === "allday";
+        });
+
+        if (visibleTasks.length === 0) {
+          activeList.innerHTML = `
+            <div class="empty-state">
+              <strong>🎉 ${isAllMode ? "今天所有日常事项都完成啦！" : "当前时段事项已全部搞定！"}</strong>
+              <span>安心工作或好好陪陪家人吧。</span>
+            </div>`;
+        } else {
+          visibleTasks.forEach(t => activeList.appendChild(createDailyTaskEl(t, dateKey, false, isAllMode)));
+        }
+
+        const completedTasks = todayTasks.filter(t => isDailyDone(dateKey, t.id));
+        document.getElementById("completedTitle").textContent = `✅ 今日已完成 (${completedTasks.length})`;
+        document.getElementById("completedArrow").textContent = showCompletedDaily ? "收起 ▴" : "展开 ▾";
+        const compList = document.getElementById("completedTaskList");
+        compList.innerHTML = "";
+        compList.classList.toggle("hidden", !showCompletedDaily);
+        if (completedTasks.length === 0) {
+          compList.innerHTML = `<div class="card-sub">今天还没有勾选完成的项目。</div>`;
+        } else {
+          completedTasks.forEach(t => compList.appendChild(createDailyTaskEl(t, dateKey, true, true)));
+        }
+      }
+
+      function renderHydration() {
+        const card = document.getElementById("hydrationCard");
+        if (!CONFIG.hydration) { card.classList.add("hidden"); return; }
+        card.classList.remove("hidden");
+        const dateKey = getDateKey();
+        const target = CONFIG.hydration.targetCups || 8;
+        const ml = CONFIG.hydration.mlPerCup || 250;
+        const current = state.waterCups[dateKey] || 0;
+        document.getElementById("waterSub").textContent =
+          `已喝 ${current} / ${target} 杯（${current * ml} / ${target * ml} ml）· ${CONFIG.hydration.note || ""}`;
+        document.getElementById("waterPlusBtn").textContent = `+1杯 (${ml}ml)`;
+
+        const cupsBox = document.getElementById("waterCups");
+        cupsBox.innerHTML = "";
+        for (let i = 1; i <= target; i++) {
+          const cup = document.createElement("div");
+          cup.className = "cup" + (i <= current ? " filled" : "");
+          cup.textContent = "💧";
+          cup.onclick = () => { state.waterCups[dateKey] = (current === i) ? i - 1 : i; saveState(); renderHydration(); };
+          cupsBox.appendChild(cup);
+        }
+        document.getElementById("waterPlusBtn").onclick = () => { state.waterCups[dateKey] = Math.min(target + 4, current + 1); saveState(); renderHydration(); };
+        document.getElementById("waterMinusBtn").onclick = () => { state.waterCups[dateKey] = Math.max(0, current - 1); saveState(); renderHydration(); };
+      }
+
+      function renderMilestones() {
+        const list = document.getElementById("milestoneList");
+        list.innerHTML = "";
+        const all = [...(CONFIG.milestoneTasks || []), ...(state.customMilestones || [])];
+        document.getElementById("toggleDoneMilestoneBtn").textContent = showDoneMilestones ? "隐藏已完成" : "显示已完成";
+        const filtered = all.filter(m => showDoneMilestones || !state.milestoneDone[m.id]);
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="empty-state"><strong>阶段重点已清空！</strong><span>有新计划可在下方随时添加。</span></div>`;
+          return;
+        }
+        filtered.forEach(m => {
+          const done = !!state.milestoneDone[m.id];
+          const el = document.createElement("div");
+          el.className = "task-item" + (done ? " done" : "");
+          const check = document.createElement("button");
+          check.className = "check-btn";
+          check.innerHTML = done ? "✓" : "";
+          check.onclick = () => { state.milestoneDone[m.id] = !done; saveState(); renderMilestones(); };
+
+          const body = document.createElement("div");
+          body.className = "task-body";
+          body.innerHTML = `
+            <div class="task-meta">
+              <span class="badge ${badgeClass(m.priority || "P1")}">${m.priority || "P1"}</span>
+              ${m.tag ? `<span class="badge badge-cat">${m.tag}</span>` : ""}
+            </div>
+            <div class="task-title">${m.title}</div>
+            ${m.detail ? `<div class="task-detail">${m.detail}</div>` : ""}
+          `;
+          el.appendChild(check);
+          el.appendChild(body);
+          if (m.isCustom) {
+            const del = document.createElement("button");
+            del.className = "del-btn";
+            del.textContent = "✕";
+            del.onclick = () => {
+              state.customMilestones = state.customMilestones.filter(x => x.id !== m.id);
+              delete state.milestoneDone[m.id];
+              saveState();
+              renderMilestones();
+            };
+            el.appendChild(del);
+          }
+          list.appendChild(el);
+        });
+      }
+
+      function renderWeekStrip() {
+        const strip = document.getElementById("weekStrip");
+        strip.innerHTML = "";
+        const today = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const dk = getDateKey(d);
+          const tasks = getTodayTasks(d);
+          const done = tasks.filter(t => isDailyDone(dk, t.id)).length;
+          const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+          const cell = document.createElement("div");
+          cell.className = "day-cell" + (i === 0 ? " today" : "");
+          cell.innerHTML = `<div style="color:#64748b;">${i === 0 ? "今天" : WEEKDAYS[d.getDay()]}</div><div class="day-pct">${pct}%</div>`;
+          strip.appendChild(cell);
+        }
+      }
+
+      function renderAll() {
+        if (!CONFIG) return;
+        renderClockAndHeader();
+        renderDailySection();
+        renderHydration();
+        renderMilestones();
+        renderWeekStrip();
+      }
+
+      function showAppOrLock() {
+        const lockEl = document.getElementById("lockScreen");
+        const appEl = document.getElementById("mainApp");
+        if (CONFIG) {
+          lockEl.classList.add("hidden");
+          appEl.classList.remove("hidden");
+          renderAll();
+        } else {
+          appEl.classList.add("hidden");
+          lockEl.classList.remove("hidden");
+          document.getElementById("lockRepo").value = ghCfg.repo || "";
+          document.getElementById("lockBranch").value = ghCfg.branch || "main";
+          document.getElementById("lockConfigPath").value = ghCfg.configPath || "05_Dashboard/config.json";
+          document.getElementById("lockStatePath").value = ghCfg.statePath || "05_Dashboard/ledger_state.json";
+          document.getElementById("lockToken").value = ghCfg.token || "";
+        }
+      }
+
+      // 空壳解锁连接事件
+      document.getElementById("lockConnectBtn").onclick = async () => {
+        const msg = document.getElementById("lockMsg");
+        ghCfg = {
+          repo: document.getElementById("lockRepo").value.trim(),
+          branch: document.getElementById("lockBranch").value.trim() || "main",
+          configPath: document.getElementById("lockConfigPath").value.trim() || "05_Dashboard/config.json",
+          statePath: document.getElementById("lockStatePath").value.trim() || "05_Dashboard/ledger_state.json",
+          token: document.getElementById("lockToken").value.trim()
+        };
+        if (!isGhReady()) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "请填写有效的「用户名/仓库名」和 Token。";
+          return;
+        }
+        localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
+        msg.style.color = "#0f766e";
+        msg.textContent = "正在从你的私密仓库拉取配置与记录...";
+        const res = await pullAllFromGitHub({ initPushIfMissing: true, pushIfLocalNewer: true });
+        if (!res.ok) {
+          msg.style.color = "#dc2626";
+          msg.textContent = `连接失败：${res.error}（请确认仓库名、文件已推送且 Token 有 Contents 读写权限）`;
+        }
+      };
+
+      // 主界面常规事件
+      document.getElementById("completedToggle").onclick = () => { showCompletedDaily = !showCompletedDaily; renderDailySection(); };
+      document.getElementById("toggleDoneMilestoneBtn").onclick = () => { showDoneMilestones = !showDoneMilestones; renderMilestones(); };
+      document.getElementById("addMilestoneForm").onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newMilestoneInput");
+        const val = input.value.trim();
+        if (!val) return;
+        state.customMilestones.unshift({ id: "custom_" + Date.now(), priority: "P1", tag: "自建", title: val, isCustom: true });
+        input.value = "";
+        saveState();
+        renderMilestones();
+      };
+      document.getElementById("exportBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ledger-backup-${getDateKey()}.json`;
+        a.click();
+      };
+      document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+      document.getElementById("importFile").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state = Object.assign(loadState(), JSON.parse(reader.result));
+            saveState();
+            renderAll();
+            alert("备份已成功导入！");
+          } catch (err) { alert("导入失败，请确认是有效的 JSON 备份文件。"); }
+        };
+        reader.readAsText(file);
+      };
+
+      // 同步弹窗事件
+      const syncModal = document.getElementById("syncModal");
+      const modalMsg = document.getElementById("syncModalMsg");
+      document.getElementById("syncPillBtn").onclick = () => {
+        document.getElementById("ghRepo").value = ghCfg.repo || "";
+        document.getElementById("ghBranch").value = ghCfg.branch || "main";
+        document.getElementById("ghConfigPath").value = ghCfg.configPath || "05_Dashboard/config.json";
+        document.getElementById("ghStatePath").value = ghCfg.statePath || "05_Dashboard/ledger_state.json";
+        document.getElementById("ghToken").value = ghCfg.token || "";
+        modalMsg.textContent = "";
+        syncModal.classList.remove("hidden");
+      };
+      document.getElementById("ghCloseBtn").onclick = () => syncModal.classList.add("hidden");
+      syncModal.onclick = (e) => { if (e.target === syncModal) syncModal.classList.add("hidden"); };
+
+      document.getElementById("ghSaveSyncBtn").onclick = async () => {
+        ghCfg = {
+          repo: document.getElementById("ghRepo").value.trim(),
+          branch: document.getElementById("ghBranch").value.trim() || "main",
+          configPath: document.getElementById("ghConfigPath").value.trim() || "05_Dashboard/config.json",
+          statePath: document.getElementById("ghStatePath").value.trim() || "05_Dashboard/ledger_state.json",
+          token: document.getElementById("ghToken").value.trim()
+        };
+        if (!isGhReady()) { modalMsg.style.color = "#dc2626"; modalMsg.textContent = "请填写有效仓库名和 Token。"; return; }
+        localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
+        modalMsg.style.color = "#0f766e";
+        modalMsg.textContent = "正在连接 GitHub 并同步...";
+        const res = await pullAllFromGitHub({ initPushIfMissing: true, pushIfLocalNewer: true });
+        if (res.ok) {
+          modalMsg.textContent = "✅ 同步成功！规则与打卡已打通。";
+          setTimeout(() => syncModal.classList.add("hidden"), 800);
+        } else {
+          modalMsg.style.color = "#dc2626";
+          modalMsg.textContent = `同步失败：${res.error}`;
+        }
+      };
+
+      document.getElementById("ghPullNowBtn").onclick = async () => {
+        if (!isGhReady()) { modalMsg.style.color = "#dc2626"; modalMsg.textContent = "请先保存配置。"; return; }
+        modalMsg.style.color = "#0f766e";
+        modalMsg.textContent = "正在强制拉取远程配置与状态...";
+        const res = await pullAllFromGitHub({ forceRemote: true });
+        modalMsg.style.color = res.ok ? "#0f766e" : "#dc2626";
+        modalMsg.textContent = res.ok ? "✅ 已拉取最新远程数据。" : `拉取失败：${res.error}`;
+      };
+
+      document.getElementById("ghClearBtn").onclick = () => {
+        localStorage.removeItem(GH_CFG_KEY);
+        localStorage.removeItem(CACHED_CFG_KEY);
+        ghCfg = loadGhCfg();
+        remoteStateSha = null;
+        CONFIG = window.LIFE_OS_CONFIG || null;
+        setSyncPill("☁️ 配置 GitHub 同步");
+        syncModal.classList.add("hidden");
+        showAppOrLock();
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && isGhReady() && Date.now() - lastPullAt > 30000) {
+          pullAllFromGitHub({ silent: true });
+        }
+      });
+
+      // 启动
+      showAppOrLock();
+      if (isGhReady()) {
+        pullAllFromGitHub({ silent: true, initPushIfMissing: true, pushIfLocalNewer: true });
+      } else if (CONFIG) {
+        setSyncPill("☁️ 配置 GitHub 同步");
+      }
+
+      // 每秒时钟与跨时段/跨午夜自动刷新
+      let lastSlotId = CONFIG ? getCurrentSlot().id : null;
+      let lastDateKey = getDateKey();
+      setInterval(() => {
+        if (!CONFIG) return;
+        const now = new Date();
+        document.getElementById("clockTime").textContent =
+          `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+        const curSlotId = getCurrentSlot(now).id;
+        const curDateKey = getDateKey(now);
+        if (curSlotId !== lastSlotId || curDateKey !== lastDateKey) {
+          lastSlotId = curSlotId;
+          lastDateKey = curDateKey;
+          renderAll();
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
