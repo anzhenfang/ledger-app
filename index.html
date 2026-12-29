@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="每日台账" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Cpath d='M52 94l24 24 52-56' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -32,11 +32,12 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; overflow-x: hidden; }
     body {
-      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
       padding: calc(16px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));
     }
 
@@ -45,12 +46,12 @@
 
     /* 解锁 / 首次连接空壳页（0 个人隐私） */
     .lock-screen {
-      max-width: 460px;
-      margin: 48px auto 0;
+      max-width: 440px;
+      margin: 24px auto 0;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 28px 24px;
+      padding: 24px 20px;
       box-shadow: var(--shadow);
     }
     .lock-badge {
@@ -63,64 +64,100 @@
       border-radius: 999px;
       margin-bottom: 10px;
     }
-    .lock-title { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
-    .lock-desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.65; }
+    .lock-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .lock-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
 
     /* 顶部栏 */
     .header {
       background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
       color: #fff;
       border-radius: var(--radius);
-      padding: 20px 22px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .header-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
     }
-    .greeting { font-size: 21px; font-weight: 700; letter-spacing: 0.2px; }
-    .motto { font-size: 13px; opacity: 0.88; margin-top: 4px; }
-    .clock-box { text-align: right; }
-    .clock-time { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .clock-date { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+    .header-left { min-width: 0; flex: 1; }
+    .greeting {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .motto {
+      font-size: 12px;
+      opacity: 0.86;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clock-box { text-align: right; flex-shrink: 0; }
+    .clock-time {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .clock-date { font-size: 11px; opacity: 0.86; margin-top: 3px; }
 
+    .header-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
     .sync-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 12px;
+      gap: 4px;
+      font-size: 11px;
       background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.28);
       color: #fff;
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      margin-top: 8px;
     }
-    .sync-pill:hover { background: rgba(255,255,255,0.26); }
+    .progress-pill {
+      font-size: 11px;
+      background: rgba(0,0,0,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
 
-    /* 时段切换条 */
+    /* 时段横滑条（手机单行顺滑滚动，不乱折行） */
     .slot-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       gap: 7px;
-      margin-top: 15px;
-      padding-top: 13px;
+      margin-top: 12px;
+      padding-top: 11px;
       border-top: 1px solid rgba(255,255,255,0.18);
-      align-items: center;
     }
+    .slot-bar::-webkit-scrollbar { display: none; }
     .slot-btn {
-      border: 1px solid rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.28);
       background: rgba(255,255,255,0.12);
       color: #fff;
       font-size: 13px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .slot-btn.active {
       background: #fff;
@@ -128,63 +165,51 @@
       font-weight: 600;
       border-color: #fff;
     }
-    .progress-pill {
-      margin-left: auto;
-      font-size: 12px;
-      background: rgba(0,0,0,0.2);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
 
-    /* 主网格 */
+    /* 桌面两列布局 */
     .grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-      .clock-box { text-align: left; }
-      .progress-pill { margin-left: 0; }
-    }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 17px 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       gap: 8px;
     }
-    .card-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .card-sub { font-size: 12px; color: var(--muted); }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* 任务项 */
     .task-list { display: flex; flex-direction: column; gap: 10px; }
     .task-item {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 13px 13px;
       display: flex;
-      gap: 12px;
+      gap: 11px;
       align-items: flex-start;
       background: #fff;
     }
-    .task-item.done { opacity: 0.62; background: #f8fafc; }
+    .task-item.done { opacity: 0.6; background: #f8fafc; }
     .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
 
     .check-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       border: 2px solid #cbd5e1;
       background: #fff;
       cursor: pointer;
@@ -200,7 +225,7 @@
     .task-item.done .check-btn { background: var(--primary); border-color: var(--primary); }
 
     .task-body { flex: 1; min-width: 0; }
-    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 4px; }
     .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
     .badge-P0 { background: var(--p0-bg); color: var(--p0); }
     .badge-P05 { background: var(--p05-bg); color: var(--p05); }
@@ -209,15 +234,15 @@
     .badge-cat { background: #f1f5f9; color: #334155; }
     .badge-slot { background: var(--primary-soft); color: var(--primary); }
 
-    .task-title { font-size: 15px; font-weight: 600; color: var(--text); }
-    .task-detail { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .task-title { font-size: 15px; font-weight: 600; color: var(--text); word-break: break-word; }
+    .task-detail { font-size: 13px; color: var(--muted); margin-top: 3px; word-break: break-word; }
 
     .rec-box {
       margin-top: 9px;
       background: var(--primary-soft);
       border: 1px solid var(--primary-border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 10px 11px;
       font-size: 13px;
       color: #134e4a;
       display: flex;
@@ -225,14 +250,15 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .rec-text { flex: 1; }
+    .rec-text { flex: 1; line-height: 1.55; }
     .shuffle-btn {
       border: 1px solid #5eead4;
       background: #fff;
       color: #0f766e;
       font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 7px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -240,7 +266,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 26px 16px;
+      padding: 26px 14px;
       color: var(--muted);
       background: #f8fafc;
       border-radius: 12px;
@@ -248,12 +274,17 @@
     }
     .empty-state strong { display: block; color: var(--primary); font-size: 15px; margin-bottom: 4px; }
 
-    /* 饮水 */
-    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .water-cups { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    /* 饮水：8 等分单行网格，永不 7+1 尴尬折行 */
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .water-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .water-cups {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-top: 11px;
+    }
     .cup {
-      width: 34px;
-      height: 34px;
+      height: 36px;
       border-radius: 9px;
       border: 1px solid #bae6fd;
       background: #f0f9ff;
@@ -262,7 +293,7 @@
       justify-content: center;
       font-size: 15px;
       cursor: pointer;
-      opacity: 0.38;
+      opacity: 0.35;
     }
     .cup.filled { opacity: 1; background: #0284c7; border-color: #0284c7; color: #fff; }
 
@@ -270,20 +301,22 @@
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-ghost {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .collapse-toggle {
@@ -303,26 +336,27 @@
     .add-form { display: flex; gap: 8px; margin-top: 12px; }
     .add-input {
       flex: 1;
+      min-width: 0;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 16px; /* >=16px 防止 iOS Safari 聚焦自动放大页面 */
       outline: none;
     }
     .add-input:focus { border-color: var(--primary); }
-    .del-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+    .del-btn { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; padding: 2px 6px; }
 
-    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
     .day-cell {
       text-align: center;
-      padding: 7px 4px;
+      padding: 8px 2px;
       border-radius: 9px;
       background: #f8fafc;
       border: 1px solid var(--border);
       font-size: 11px;
     }
     .day-cell.today { border-color: var(--primary); background: var(--primary-soft); }
-    .day-pct { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .day-pct { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 2px; }
 
     .footer-tools {
       display: flex;
@@ -337,20 +371,22 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 999;
     }
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 16px;
-      padding: 22px 22px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
     }
     .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
     .modal-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
@@ -359,74 +395,133 @@
     .field input {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 14px;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 16px; /* 防止 iOS 聚焦放大 */
       outline: none;
     }
     .field input:focus { border-color: var(--primary); }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     .sync-msg { font-size: 12px; margin-top: 8px; min-height: 18px; }
+
+    /* 手机端原生底部 Tab 栏（桌面端隐藏） */
+    .mobile-tabbar { display: none; }
+
+    @media (max-width: 820px) {
+      body {
+        padding: calc(10px + env(safe-area-inset-top)) 12px calc(76px + env(safe-area-inset-bottom));
+      }
+      .header {
+        padding: 14px 15px 12px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+      .greeting { font-size: 18px; }
+      .clock-time { font-size: 19px; }
+      .grid { display: block; }
+      .card { padding: 14px; border-radius: 14px; }
+      .rec-box { flex-direction: column; gap: 8px; }
+      .shuffle-btn { align-self: flex-end; }
+      .water-row { flex-direction: column; align-items: flex-start; }
+      .water-actions { width: 100%; justify-content: flex-end; }
+
+      /* 移动端按底部 Tab 分页展示，拒绝无限长滚 */
+      .mobile-section { display: none; }
+      .mobile-section.mobile-active { display: block; }
+
+      .mobile-tabbar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.94);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        z-index: 500;
+      }
+      .tab-btn {
+        border: none;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 0;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .tab-btn .tab-ico { font-size: 18px; line-height: 1.1; }
+      .tab-btn.active { color: var(--primary); font-weight: 700; }
+    }
   </style>
 </head>
 <body>
-  <!-- 0 隐私空壳解锁页（公网托管时无本地 config.js 且未登录 Token 显示此页） -->
+  <!-- 0 隐私空壳解锁页 -->
   <div class="lock-screen hidden" id="lockScreen">
     <span class="lock-badge">🔒 私密数据分离 · 零隐私外壳</span>
     <div class="lock-title">连接你的私密每日台账</div>
     <div class="lock-desc">
-      本页面不包含任何个人数据。请输入你自己的 <strong>GitHub Private 仓库</strong> 与最小权限 Token（仅保存在当前设备浏览器本地），连接后自动加载个人配置并实时多端同步。
+      本页面不包含任何个人数据。填入你的 <strong>GitHub Private 仓库</strong> 与最小权限 Token（仅存于本设备本地），连接后自动加载个人配置并多端同步。
     </div>
     <div class="field">
       <label>私密仓库（格式：用户名/仓库名）</label>
-      <input id="lockRepo" type="text" placeholder="例如：yourname/my-life-os" />
+      <input id="lockRepo" type="text" placeholder="例如：yourname/my-life-os" autocomplete="off" autocapitalize="none" />
     </div>
     <div class="field">
       <label>分支名</label>
-      <input id="lockBranch" type="text" value="main" />
+      <input id="lockBranch" type="text" value="main" autocomplete="off" autocapitalize="none" />
     </div>
     <div class="field">
       <label>配置文件路径（私密仓库内）</label>
-      <input id="lockConfigPath" type="text" value="05_Dashboard/config.json" />
+      <input id="lockConfigPath" type="text" value="05_Dashboard/config.json" autocomplete="off" autocapitalize="none" />
     </div>
     <div class="field">
       <label>状态文件路径（私密仓库内）</label>
-      <input id="lockStatePath" type="text" value="05_Dashboard/ledger_state.json" />
+      <input id="lockStatePath" type="text" value="05_Dashboard/ledger_state.json" autocomplete="off" autocapitalize="none" />
     </div>
     <div class="field">
-      <label>Fine-grained Token（仅授权该单一私密仓库 Contents 读写）</label>
-      <input id="lockToken" type="password" placeholder="github_pat_..." />
+      <label>Fine-grained Token（仅授权该私密仓库 Contents 读写）</label>
+      <input id="lockToken" type="password" placeholder="github_pat_..." autocomplete="off" />
     </div>
     <div class="sync-msg" id="lockMsg"></div>
-    <button class="btn-primary" id="lockConnectBtn" style="width:100%;padding:10px;margin-top:6px;">连接并加载我的台账</button>
+    <button class="btn-primary" id="lockConnectBtn" style="width:100%;padding:11px;margin-top:6px;font-size:15px;">连接并加载我的台账</button>
   </div>
 
   <!-- 主台账界面 -->
   <div class="container hidden" id="mainApp">
     <header class="header">
       <div class="header-top">
-        <div>
+        <div class="header-left">
           <div class="greeting" id="greetingText">每日台账</div>
           <div class="motto" id="mottoText"></div>
         </div>
         <div class="clock-box">
-          <div class="clock-time" id="clockTime">--:--:--</div>
+          <div class="clock-time" id="clockTime">--:--</div>
           <div class="clock-date" id="clockDate">----</div>
-          <div>
-            <button class="sync-pill" id="syncPillBtn">☁️ 配置 GitHub 同步</button>
-          </div>
         </div>
+      </div>
+      <div class="header-meta-row">
+        <button class="sync-pill" id="syncPillBtn">☁️ 配置同步</button>
+        <span class="progress-pill" id="progressPill">今日进度 0 / 0</span>
       </div>
       <div class="slot-bar" id="slotBar"></div>
     </header>
 
     <div class="grid">
-      <main>
+      <!-- 今日主区（手机 Tab 1：今日） -->
+      <main class="mobile-section mobile-active" data-tab="today">
         <section class="card">
           <div class="card-header">
             <div>
               <div class="card-title" id="currentSlotTitle">此刻该做</div>
-              <div class="card-sub" id="currentSlotSub">标记完成后自动隐藏，保持视野清爽</div>
+              <div class="card-sub" id="currentSlotSub">勾选完成后自动隐藏</div>
             </div>
             <button class="btn-ghost" id="toggleAllSlotsBtn"></button>
           </div>
@@ -439,7 +534,7 @@
               <div class="card-title">💧 今日饮水</div>
               <div class="card-sub" id="waterSub"></div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div class="water-actions">
               <button class="btn-ghost" id="waterMinusBtn">-1杯</button>
               <button class="btn-primary" id="waterPlusBtn">+1杯</button>
             </div>
@@ -456,8 +551,9 @@
         </section>
       </main>
 
+      <!-- 右侧栏（手机拆分为 Tab 2 阶段台账 & Tab 3 统计） -->
       <aside>
-        <section class="card">
+        <section class="card mobile-section" data-tab="milestones">
           <div class="card-header">
             <div>
               <div class="card-title">📌 阶段台账</div>
@@ -467,19 +563,22 @@
           </div>
           <div class="task-list" id="milestoneList"></div>
           <form class="add-form" id="addMilestoneForm">
-            <input class="add-input" id="newMilestoneInput" type="text" placeholder="临时想到一件事？输入添加到台账..." />
+            <input class="add-input" id="newMilestoneInput" type="text" placeholder="临时想到一件事？输入添加..." />
             <button class="btn-primary" type="submit">添加</button>
           </form>
         </section>
 
-        <section class="card">
+        <section class="card mobile-section" data-tab="stats">
           <div class="card-header" style="margin-bottom:6px;">
-            <div class="card-title">📊 近 7 天日常完成率</div>
-            <div class="card-sub">自动记录</div>
+            <div>
+              <div class="card-title">📊 近 7 天日常完成率</div>
+              <div class="card-sub">自动按日统计</div>
+            </div>
           </div>
           <div class="week-strip" id="weekStrip"></div>
           <div class="footer-tools">
-            <button class="btn-ghost" id="exportBtn">导出备份 JSON</button>
+            <button class="btn-primary" id="openSyncFromStatsBtn">☁️ 同步设置</button>
+            <button class="btn-ghost" id="exportBtn">导出 JSON</button>
             <button class="btn-ghost" id="importBtn">导入备份</button>
             <input type="file" id="importFile" accept=".json" class="hidden" />
           </div>
@@ -488,38 +587,54 @@
     </div>
   </div>
 
+  <!-- 手机端原生底部 Tab 栏 -->
+  <nav class="mobile-tabbar hidden" id="mobileTabbar">
+    <button class="tab-btn active" data-target="today">
+      <span class="tab-ico">☀️</span>
+      <span>今日</span>
+    </button>
+    <button class="tab-btn" data-target="milestones">
+      <span class="tab-ico">📌</span>
+      <span id="tabMilestoneLabel">阶段台账</span>
+    </button>
+    <button class="tab-btn" data-target="stats">
+      <span class="tab-ico">📊</span>
+      <span>统计与同步</span>
+    </button>
+  </nav>
+
   <!-- GitHub 同步设置弹窗 -->
   <div class="modal-mask hidden" id="syncModal">
     <div class="modal-box">
-      <div class="modal-title">☁️ GitHub 私密仓库同步设置</div>
+      <div class="modal-title">☁️ GitHub 私密仓库同步</div>
       <div class="modal-desc">
-        零后端跨设备同步（iPhone + 公司电脑 + 家里电脑）。Token 仅保存在当前设备浏览器本地，绝不上传。
+        零后端跨设备同步（iPhone + 公司电脑 + 家里电脑）。Token 仅存当前设备本地，绝不上传。
       </div>
       <div class="field">
-        <label>私密仓库（格式：用户名/仓库名）</label>
-        <input id="ghRepo" type="text" placeholder="例如：yourname/my-life-os" />
+        <label>私密仓库（用户名/仓库名）</label>
+        <input id="ghRepo" type="text" placeholder="例如：yourname/my-life-os" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="field">
         <label>分支名</label>
-        <input id="ghBranch" type="text" placeholder="main" />
+        <input id="ghBranch" type="text" placeholder="main" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="field">
-        <label>配置文件路径（自动拉取规则与菜单）</label>
-        <input id="ghConfigPath" type="text" placeholder="05_Dashboard/config.json" />
+        <label>配置文件路径</label>
+        <input id="ghConfigPath" type="text" placeholder="05_Dashboard/config.json" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="field">
-        <label>状态文件路径（自动读写每日打卡）</label>
-        <input id="ghStatePath" type="text" placeholder="05_Dashboard/ledger_state.json" />
+        <label>状态文件路径</label>
+        <input id="ghStatePath" type="text" placeholder="05_Dashboard/ledger_state.json" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="field">
         <label>Fine-grained Token（仅授权该私密仓库 Contents 读写）</label>
-        <input id="ghToken" type="password" placeholder="github_pat_..." />
+        <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
       </div>
       <div class="sync-msg" id="syncModalMsg"></div>
       <div class="modal-actions">
         <div style="display:flex;gap:8px;">
           <button class="btn-primary" id="ghSaveSyncBtn">保存并同步</button>
-          <button class="btn-ghost" id="ghPullNowBtn">强制拉取</button>
+          <button class="btn-ghost" id="ghPullNowBtn">拉取远程</button>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn-ghost" id="ghClearBtn">断开</button>
@@ -529,7 +644,6 @@
     </div>
   </div>
 
-  <!-- 本地电脑打开时若同目录存在 config.js 则自动作为离线兜底；公网托管无 config.js 时自动静默忽略 -->
   <script src="./config.js" onerror="window.__NO_LOCAL_CONFIG__ = true;"></script>
   <script>
     (function () {
@@ -540,6 +654,7 @@
 
       let CONFIG = window.LIFE_OS_CONFIG || loadCachedConfig() || null;
       let selectedSlotMode = "auto";
+      let activeMobileTab = "today";
       let showCompletedDaily = false;
       let showDoneMilestones = false;
       let remoteStateSha = null;
@@ -560,10 +675,7 @@
       }
 
       function loadCachedConfig() {
-        try {
-          const raw = localStorage.getItem(CACHED_CFG_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
+        try { const raw = localStorage.getItem(CACHED_CFG_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
         return null;
       }
       function saveCachedConfig(cfg) {
@@ -572,38 +684,16 @@
       }
 
       function loadGhCfg() {
-        try {
-          const raw = localStorage.getItem(GH_CFG_KEY);
-          if (raw) return Object.assign({
-            repo: "", branch: "main",
-            configPath: "05_Dashboard/config.json",
-            statePath: "05_Dashboard/ledger_state.json",
-            token: ""
-          }, JSON.parse(raw));
-        } catch (e) {}
-        return {
-          repo: "", branch: "main",
-          configPath: "05_Dashboard/config.json",
-          statePath: "05_Dashboard/ledger_state.json",
-          token: ""
-        };
+        const def = { repo: "", branch: "main", configPath: "05_Dashboard/config.json", statePath: "05_Dashboard/ledger_state.json", token: "" };
+        try { const raw = localStorage.getItem(GH_CFG_KEY); if (raw) return Object.assign(def, JSON.parse(raw)); } catch (e) {}
+        return def;
       }
       let ghCfg = loadGhCfg();
       function isGhReady() { return !!(ghCfg.repo && ghCfg.repo.includes("/") && ghCfg.token); }
 
       function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return {
-          updatedAt: 0,
-          dailyDone: {},
-          waterCups: {},
-          recIndex: {},
-          milestoneDone: {},
-          customMilestones: []
-        };
+        try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+        return { updatedAt: 0, dailyDone: {}, waterCups: {}, recIndex: {}, milestoneDone: {}, customMilestones: [] };
       }
       let state = loadState();
       function saveState(skipPush) {
@@ -616,7 +706,7 @@
         const el = document.getElementById("syncPillBtn");
         if (!el) return;
         el.textContent = text;
-        el.style.borderColor = isErr ? "#fca5a5" : "rgba(255,255,255,0.3)";
+        el.style.borderColor = isErr ? "#fca5a5" : "rgba(255,255,255,0.28)";
       }
 
       function ghHeaders() {
@@ -634,24 +724,18 @@
       }
 
       async function pullAllFromGitHub(opts = {}) {
-        if (!isGhReady()) {
-          setSyncPill("☁️ 配置 GitHub 同步");
-          return { ok: false, error: "未配置仓库或 Token" };
-        }
-        setSyncPill("🔄 正在同步...");
+        if (!isGhReady()) { setSyncPill("☁️ 配置同步"); return { ok: false, error: "未配置仓库或 Token" }; }
+        setSyncPill("🔄 同步中...");
         try {
-          // 1. 拉取个人规则配置 config.json
           const cfgPath = ghCfg.configPath || "05_Dashboard/config.json";
           const cfgRes = await fetch(ghFileUrl(cfgPath, true), { headers: ghHeaders(), cache: "no-store" });
           if (cfgRes.ok) {
             const cfgData = await cfgRes.json();
-            const parsedCfg = JSON.parse(base64ToUtf8(cfgData.content || ""));
-            saveCachedConfig(parsedCfg);
+            saveCachedConfig(JSON.parse(base64ToUtf8(cfgData.content || "")));
           } else if (!CONFIG) {
             throw new Error(`读取配置文件失败 (HTTP ${cfgRes.status})`);
           }
 
-          // 2. 拉取打卡状态 ledger_state.json
           const stPath = ghCfg.statePath || "05_Dashboard/ledger_state.json";
           const stRes = await fetch(ghFileUrl(stPath, true), { headers: ghHeaders(), cache: "no-store" });
           if (stRes.status === 404) {
@@ -675,19 +759,18 @@
 
           lastPullAt = Date.now();
           const t = new Date();
-          const hm = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
-          setSyncPill(`☁️ 已同步 ${hm}`);
+          setSyncPill(`☁️ 已同步 ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`);
           showAppOrLock();
           return { ok: true };
         } catch (err) {
-          setSyncPill("⚠️ 同步失败（点此检查）", true);
+          setSyncPill("⚠️ 同步失败", true);
           return { ok: false, error: err.message };
         }
       }
 
       async function pushStateToGitHub(isRetry) {
         if (!isGhReady()) return false;
-        setSyncPill("🔄 正在保存...");
+        setSyncPill("🔄 保存中...");
         try {
           const stPath = ghCfg.statePath || "05_Dashboard/ledger_state.json";
           const body = {
@@ -697,17 +780,11 @@
           };
           if (remoteStateSha) body.sha = remoteStateSha;
 
-          const res = await fetch(ghFileUrl(stPath, false), {
-            method: "PUT",
-            headers: ghHeaders(),
-            body: JSON.stringify(body)
-          });
-
+          const res = await fetch(ghFileUrl(stPath, false), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
           if (res.status === 409 && !isRetry) {
             const latest = await fetch(ghFileUrl(stPath, true), { headers: ghHeaders(), cache: "no-store" });
             if (latest.ok) {
-              const j = await latest.json();
-              remoteStateSha = j.sha;
+              remoteStateSha = (await latest.json()).sha;
               return await pushStateToGitHub(true);
             }
           }
@@ -715,8 +792,7 @@
           const result = await res.json();
           remoteStateSha = result.content && result.content.sha ? result.content.sha : remoteStateSha;
           const t = new Date();
-          const hm = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
-          setSyncPill(`☁️ 已同步 ${hm}`);
+          setSyncPill(`☁️ 已同步 ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`);
           return true;
         } catch (err) {
           setSyncPill("⚠️ 保存失败", true);
@@ -736,11 +812,8 @@
       function getCurrentSlot(now = new Date()) {
         const h = now.getHours() + now.getMinutes() / 60;
         for (const s of CONFIG.timeSlots) {
-          if (s.id === "night") {
-            if (h >= s.startHour || h < 6) return s;
-          } else if (h >= s.startHour && h < s.endHour) {
-            return s;
-          }
+          if (s.id === "night") { if (h >= s.startHour || h < 6) return s; }
+          else if (h >= s.startHour && h < s.endHour) return s;
         }
         return CONFIG.timeSlots[0];
       }
@@ -782,36 +855,34 @@
         const curSlot = getCurrentSlot(now);
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
-        const ss = String(now.getSeconds()).padStart(2, "0");
 
-        document.getElementById("clockTime").textContent = `${hh}:${mm}:${ss}`;
-        document.getElementById("clockDate").textContent =
-          `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS[now.getDay()]} · ${curSlot.icon} ${curSlot.label}`;
-        document.getElementById("greetingText").textContent = `${curSlot.icon} ${curSlot.label}好，${CONFIG.owner || "你"}`;
+        document.getElementById("clockTime").textContent = `${hh}:${mm}`;
+        document.getElementById("clockDate").textContent = `${now.getMonth() + 1}/${now.getDate()} ${WEEKDAYS[now.getDay()]}`;
+        document.getElementById("greetingText").textContent = `${curSlot.icon} ${curSlot.label.replace("时段", "")}好，${CONFIG.owner || "你"}`;
         document.getElementById("mottoText").textContent = CONFIG.motto || "";
 
         const todayTasks = getTodayTasks(now);
         const doneCount = todayTasks.filter(t => isDailyDone(dateKey, t.id)).length;
+        document.getElementById("progressPill").textContent = `今日进度 ${doneCount} / ${todayTasks.length}`;
+
         const bar = document.getElementById("slotBar");
         bar.innerHTML = "";
-
         const modes = [
           { id: "auto", label: `✨ 当前(${curSlot.label.replace("时段", "")})` },
           ...CONFIG.timeSlots.map(s => ({ id: s.id, label: `${s.icon} ${s.label.replace("时段", "")}` })),
-          { id: "all", label: "📋 今日全部" }
+          { id: "all", label: "📋 全部" }
         ];
         modes.forEach(m => {
           const btn = document.createElement("button");
           btn.className = "slot-btn" + (selectedSlotMode === m.id ? " active" : "");
           btn.textContent = m.label;
-          btn.onclick = () => { selectedSlotMode = m.id; renderAll(); };
+          btn.onclick = () => {
+            selectedSlotMode = m.id;
+            switchMobileTab("today");
+            renderAll();
+          };
           bar.appendChild(btn);
         });
-
-        const pill = document.createElement("span");
-        pill.className = "progress-pill";
-        pill.textContent = `今日进度 ${doneCount} / ${todayTasks.length}`;
-        bar.appendChild(pill);
       }
 
       function createDailyTaskEl(task, dateKey, done, showSlotTag) {
@@ -832,7 +903,7 @@
         if (task.category) meta.innerHTML += `<span class="badge badge-cat">${task.category}</span>`;
         if (showSlotTag) {
           const sm = getSlotMeta(task.slot);
-          meta.innerHTML += `<span class="badge badge-slot">${sm.icon} ${sm.label}</span>`;
+          meta.innerHTML += `<span class="badge badge-slot">${sm.icon} ${sm.label.replace("时段", "")}</span>`;
         }
 
         const title = document.createElement("div");
@@ -857,7 +928,7 @@
           recText.innerHTML = `<strong>今日推荐：</strong>${task.recommendations[idx]}`;
           const shuffle = document.createElement("button");
           shuffle.className = "shuffle-btn";
-          shuffle.textContent = "🎲 换一个";
+          shuffle.textContent = "🎲 换一套推荐";
           shuffle.onclick = () => cycleRec(dateKey, task);
           recBox.appendChild(recText);
           recBox.appendChild(shuffle);
@@ -879,16 +950,14 @@
         const slotMeta = getSlotMeta(effectiveSlotId);
 
         document.getElementById("currentSlotTitle").textContent = isAllMode
-          ? "📋 今日全部待办事项"
-          : `${slotMeta.icon} ${slotMeta.label}该做（${slotMeta.rangeText}）`;
+          ? "📋 今日全部待办"
+          : `${slotMeta.icon} ${slotMeta.label}该做`;
         document.getElementById("currentSlotSub").textContent = isAllMode
-          ? "展示今天所有尚未完成的日常项，勾选即收起"
-          : (selectedSlotMode === "auto"
-              ? "已按当前时间自动筛选 · 做完或吃过点左侧勾选即隐藏"
-              : "正在预览其他时段 · 点顶部「当前」回到实时视图");
+          ? "显示今天全部未完成项，勾选即收起"
+          : `${slotMeta.rangeText} · 做完点左侧勾选即隐藏`;
 
         const toggleBtn = document.getElementById("toggleAllSlotsBtn");
-        toggleBtn.textContent = isAllMode ? "回到当前时段" : "看今日全部";
+        toggleBtn.textContent = isAllMode ? "看当前时段" : "看全部";
         toggleBtn.onclick = () => { selectedSlotMode = isAllMode ? "auto" : "all"; renderAll(); };
 
         const activeList = document.getElementById("activeTaskList");
@@ -902,7 +971,7 @@
         if (visibleTasks.length === 0) {
           activeList.innerHTML = `
             <div class="empty-state">
-              <strong>🎉 ${isAllMode ? "今天所有日常事项都完成啦！" : "当前时段事项已全部搞定！"}</strong>
+              <strong>🎉 ${isAllMode ? "今天全部日常都搞定啦！" : "本时段事项已全部完成！"}</strong>
               <span>安心工作或好好陪陪家人吧。</span>
             </div>`;
         } else {
@@ -930,8 +999,7 @@
         const target = CONFIG.hydration.targetCups || 8;
         const ml = CONFIG.hydration.mlPerCup || 250;
         const current = state.waterCups[dateKey] || 0;
-        document.getElementById("waterSub").textContent =
-          `已喝 ${current} / ${target} 杯（${current * ml} / ${target * ml} ml）· ${CONFIG.hydration.note || ""}`;
+        document.getElementById("waterSub").textContent = `${current}/${target} 杯（${current * ml}/${target * ml}ml）· ${CONFIG.hydration.note || ""}`;
         document.getElementById("waterPlusBtn").textContent = `+1杯 (${ml}ml)`;
 
         const cupsBox = document.getElementById("waterCups");
@@ -951,6 +1019,9 @@
         const list = document.getElementById("milestoneList");
         list.innerHTML = "";
         const all = [...(CONFIG.milestoneTasks || []), ...(state.customMilestones || [])];
+        const pendingCount = all.filter(m => !state.milestoneDone[m.id]).length;
+        document.getElementById("tabMilestoneLabel").textContent = pendingCount > 0 ? `阶段(${pendingCount})` : "阶段台账";
+
         document.getElementById("toggleDoneMilestoneBtn").textContent = showDoneMilestones ? "隐藏已完成" : "显示已完成";
         const filtered = all.filter(m => showDoneMilestones || !state.milestoneDone[m.id]);
 
@@ -1013,6 +1084,17 @@
         }
       }
 
+      function switchMobileTab(tabName) {
+        activeMobileTab = tabName;
+        document.querySelectorAll(".mobile-section").forEach(sec => {
+          sec.classList.toggle("mobile-active", sec.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.target === tabName);
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
       function renderAll() {
         if (!CONFIG) return;
         renderClockAndHeader();
@@ -1025,12 +1107,15 @@
       function showAppOrLock() {
         const lockEl = document.getElementById("lockScreen");
         const appEl = document.getElementById("mainApp");
+        const tabEl = document.getElementById("mobileTabbar");
         if (CONFIG) {
           lockEl.classList.add("hidden");
           appEl.classList.remove("hidden");
+          tabEl.classList.remove("hidden");
           renderAll();
         } else {
           appEl.classList.add("hidden");
+          tabEl.classList.add("hidden");
           lockEl.classList.remove("hidden");
           document.getElementById("lockRepo").value = ghCfg.repo || "";
           document.getElementById("lockBranch").value = ghCfg.branch || "main";
@@ -1040,7 +1125,21 @@
         }
       }
 
-      // 空壳解锁连接事件
+      function openSyncModal() {
+        document.getElementById("ghRepo").value = ghCfg.repo || "";
+        document.getElementById("ghBranch").value = ghCfg.branch || "main";
+        document.getElementById("ghConfigPath").value = ghCfg.configPath || "05_Dashboard/config.json";
+        document.getElementById("ghStatePath").value = ghCfg.statePath || "05_Dashboard/ledger_state.json";
+        document.getElementById("ghToken").value = ghCfg.token || "";
+        document.getElementById("syncModalMsg").textContent = "";
+        document.getElementById("syncModal").classList.remove("hidden");
+      }
+
+      // 底部 Tab 切换
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => switchMobileTab(btn.dataset.target);
+      });
+
       document.getElementById("lockConnectBtn").onclick = async () => {
         const msg = document.getElementById("lockMsg");
         ghCfg = {
@@ -1050,22 +1149,14 @@
           statePath: document.getElementById("lockStatePath").value.trim() || "05_Dashboard/ledger_state.json",
           token: document.getElementById("lockToken").value.trim()
         };
-        if (!isGhReady()) {
-          msg.style.color = "#dc2626";
-          msg.textContent = "请填写有效的「用户名/仓库名」和 Token。";
-          return;
-        }
+        if (!isGhReady()) { msg.style.color = "#dc2626"; msg.textContent = "请填写有效的「用户名/仓库名」和 Token。"; return; }
         localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
         msg.style.color = "#0f766e";
-        msg.textContent = "正在从你的私密仓库拉取配置与记录...";
+        msg.textContent = "正在连接你的私密仓库...";
         const res = await pullAllFromGitHub({ initPushIfMissing: true, pushIfLocalNewer: true });
-        if (!res.ok) {
-          msg.style.color = "#dc2626";
-          msg.textContent = `连接失败：${res.error}（请确认仓库名、文件已推送且 Token 有 Contents 读写权限）`;
-        }
+        if (!res.ok) { msg.style.color = "#dc2626"; msg.textContent = `连接失败：${res.error}`; }
       };
 
-      // 主界面常规事件
       document.getElementById("completedToggle").onclick = () => { showCompletedDaily = !showCompletedDaily; renderDailySection(); };
       document.getElementById("toggleDoneMilestoneBtn").onclick = () => { showDoneMilestones = !showDoneMilestones; renderMilestones(); };
       document.getElementById("addMilestoneForm").onsubmit = (e) => {
@@ -1091,28 +1182,16 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          try {
-            state = Object.assign(loadState(), JSON.parse(reader.result));
-            saveState();
-            renderAll();
-            alert("备份已成功导入！");
-          } catch (err) { alert("导入失败，请确认是有效的 JSON 备份文件。"); }
+          try { state = Object.assign(loadState(), JSON.parse(reader.result)); saveState(); renderAll(); alert("备份已导入！"); }
+          catch (err) { alert("导入失败，请确认 JSON 格式有效。"); }
         };
         reader.readAsText(file);
       };
 
-      // 同步弹窗事件
       const syncModal = document.getElementById("syncModal");
       const modalMsg = document.getElementById("syncModalMsg");
-      document.getElementById("syncPillBtn").onclick = () => {
-        document.getElementById("ghRepo").value = ghCfg.repo || "";
-        document.getElementById("ghBranch").value = ghCfg.branch || "main";
-        document.getElementById("ghConfigPath").value = ghCfg.configPath || "05_Dashboard/config.json";
-        document.getElementById("ghStatePath").value = ghCfg.statePath || "05_Dashboard/ledger_state.json";
-        document.getElementById("ghToken").value = ghCfg.token || "";
-        modalMsg.textContent = "";
-        syncModal.classList.remove("hidden");
-      };
+      document.getElementById("syncPillBtn").onclick = openSyncModal;
+      document.getElementById("openSyncFromStatsBtn").onclick = openSyncModal;
       document.getElementById("ghCloseBtn").onclick = () => syncModal.classList.add("hidden");
       syncModal.onclick = (e) => { if (e.target === syncModal) syncModal.classList.add("hidden"); };
 
@@ -1127,24 +1206,19 @@
         if (!isGhReady()) { modalMsg.style.color = "#dc2626"; modalMsg.textContent = "请填写有效仓库名和 Token。"; return; }
         localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
         modalMsg.style.color = "#0f766e";
-        modalMsg.textContent = "正在连接 GitHub 并同步...";
+        modalMsg.textContent = "正在连接并同步...";
         const res = await pullAllFromGitHub({ initPushIfMissing: true, pushIfLocalNewer: true });
-        if (res.ok) {
-          modalMsg.textContent = "✅ 同步成功！规则与打卡已打通。";
-          setTimeout(() => syncModal.classList.add("hidden"), 800);
-        } else {
-          modalMsg.style.color = "#dc2626";
-          modalMsg.textContent = `同步失败：${res.error}`;
-        }
+        if (res.ok) { modalMsg.textContent = "✅ 同步成功！"; setTimeout(() => syncModal.classList.add("hidden"), 700); }
+        else { modalMsg.style.color = "#dc2626"; modalMsg.textContent = `同步失败：${res.error}`; }
       };
 
       document.getElementById("ghPullNowBtn").onclick = async () => {
         if (!isGhReady()) { modalMsg.style.color = "#dc2626"; modalMsg.textContent = "请先保存配置。"; return; }
         modalMsg.style.color = "#0f766e";
-        modalMsg.textContent = "正在强制拉取远程配置与状态...";
+        modalMsg.textContent = "正在强制拉取远程数据...";
         const res = await pullAllFromGitHub({ forceRemote: true });
         modalMsg.style.color = res.ok ? "#0f766e" : "#dc2626";
-        modalMsg.textContent = res.ok ? "✅ 已拉取最新远程数据。" : `拉取失败：${res.error}`;
+        modalMsg.textContent = res.ok ? "✅ 已拉取最新数据。" : `拉取失败：${res.error}`;
       };
 
       document.getElementById("ghClearBtn").onclick = () => {
@@ -1153,7 +1227,7 @@
         ghCfg = loadGhCfg();
         remoteStateSha = null;
         CONFIG = window.LIFE_OS_CONFIG || null;
-        setSyncPill("☁️ 配置 GitHub 同步");
+        setSyncPill("☁️ 配置同步");
         syncModal.classList.add("hidden");
         showAppOrLock();
       };
@@ -1164,22 +1238,20 @@
         }
       });
 
-      // 启动
       showAppOrLock();
       if (isGhReady()) {
         pullAllFromGitHub({ silent: true, initPushIfMissing: true, pushIfLocalNewer: true });
       } else if (CONFIG) {
-        setSyncPill("☁️ 配置 GitHub 同步");
+        setSyncPill("☁️ 配置同步");
       }
 
-      // 每秒时钟与跨时段/跨午夜自动刷新
       let lastSlotId = CONFIG ? getCurrentSlot().id : null;
       let lastDateKey = getDateKey();
       setInterval(() => {
         if (!CONFIG) return;
         const now = new Date();
         document.getElementById("clockTime").textContent =
-          `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+          `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         const curSlotId = getCurrentSlot(now).id;
         const curDateKey = getDateKey(now);
         if (curSlotId !== lastSlotId || curDateKey !== lastDateKey) {
